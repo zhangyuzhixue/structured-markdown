@@ -385,16 +385,38 @@ Core 提供双向转换能力；CLI 提供 JSON 生成及反向转换功能。We
 
 检查结果至少包含文件名、行号、原始内容、原因与修改建议。缺少资源上下文时不应凭空认定引用不存在。结构不合法的文件不得作为合格数据导出。
 
-### 6.2 CLI
+### 6.2 CLI（已确认）
 
-供技术人员使用，支持自定义 TOML、单文件或批量检查、转换 JSON、跨文件检查与 CI 集成。命令示意（尚未确定）：
+命令名暂定 smd。CLI 是 Core 的薄封装，供技术人员批量检查、转换、生成模板及 CI 集成。
 
-```bash
-smd check --schema question.toml questions/
-smd convert --schema question.toml questions/
+```text
+smd check <input> [--schema <file>] [--json]
+smd parse <input> --schema <file> [-o <path>] [--force]
+smd generate <input> --schema <file> [-o <path>] [--force]
+smd template <schema> [-o <path>] [--force]
+smd --help
+smd --version
 ```
 
-CLI 还应支持生成空白 Markdown 模板及将 JSON 转换成 Markdown（命令形式待定）。CLI 应可提供适合自动化的退出状态与机器可读诊断，具体接口待定。
+- check：检查 TOML 本身，或按显式指定的 TOML 检查 Markdown 文件及目录；根据输入类型区分。目录递归查找 Markdown 文件。--json 输出机器可读的诊断报告，而非题库数据。
+- parse：Markdown 转通用 JSON；generate：通用 JSON 转 Markdown；template：由 TOML 生成空白 Markdown 模板。
+- 批量转换保留相对目录结构，一份输入对应一份输出，文件扩展名随格式变化。不合并为业务题库。
+- 单文件转换或生成未指定 -o 时输出到 stdout；指定 -o 时写入文件。批量转换必须指定输出目录。
+- 输出文件已存在时默认拒绝覆盖，--force 显式允许覆盖。
+- 批量转换先检查全部输入，再开始写入，避免因校验错误产生不完整的转换结果。实际 I/O 失败的处理及输出路径冲突检查由实现明确，不承诺文件系统事务。
+- 存在 error 时禁止输出不合格数据；仅有 warning 时允许转换。
+- 退出码：0 成功（允许警告），1 校验失败，2 参数或 I/O 等运行错误。
+- 诊断与运行提示不得混入作为转换产物的 stdout JSON/Markdown；可使用 stderr。
+- 不提供 CLI 项目配置文件、全局配置、模板注册、交互式界面或隐式模板搜索。经常执行的命令可由普通脚本封装。
+
+teamdoc 生成下载文件的命令示意：
+
+```bash
+smd template schema.toml -o template.md
+smd generate example.json --schema schema.toml -o example.md
+```
+
+跨文件资源检查仍为 Core / CLI 的候选能力，其具体输入和索引接口尚未确定，不提前增加命令。
 
 ### 6.3 Web（已明确收敛）
 
@@ -496,7 +518,7 @@ teamdoc 已使用 Hugo 并具备 Cloudflare Pages 相关配置及认证中间件
 - 自动生成模板与 JSON 示例的实现细节及往返测试契约。
 - 控制语法的精确边界：错误控制行、正文中误写控制语法、转义、空值及属性值首尾空白、普通标题与结构标题混用的诊断行为。
 - 数值词法与边界空白的精确定义；引用 ID 与跨文件校验方式。
-- JSON 交换格式、空值原则与诊断主体已确定；待明确正文边界、具体诊断接口与 CLI 契约。
+- JSON 交换格式、空值原则与诊断主体已确定；待明确正文边界、具体诊断接口。CLI 主体已确定，剩余路径及资源检查等实现细节按需明确。
 - 最终技术选型、测试用例、teamdoc 集成及部署验证。
 - 章鱼智学正式题库结构与内容标准：由教研团队另行确定，不在通用工具中硬编码。
 
