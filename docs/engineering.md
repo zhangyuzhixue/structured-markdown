@@ -2,7 +2,7 @@
 
 本项目独立仓库维护通用工具；teamdoc 负责正式模板、说明与统一使用入口。未来题库构建工具可复用 Core。
 
-建议工程结构（未实施）：
+仓库主要目录：
 
 ```text
 structured-markdown/
@@ -18,7 +18,7 @@ structured-markdown/
 
 已确认使用 TypeScript，使 CLI（Node.js）与浏览器共享一套 Core，无需 WebAssembly。Core 接收文本、数据及显式上下文，返回数据与诊断，不直接访问文件系统、网络或浏览器 UI。
 
-其余推荐选型（实际实现前核对兼容性，不锁死依赖）：Svelte + Vite（不使用 SvelteKit）、remark-parse / remark-gfm / remark-math、smol-toml、KaTeX（需核对未来学生端实际渲染兼容性）、Commander、Vitest、npm。建议单仓库单 package，CLI 和 Web 分别构建，初期不发布独立 npm 包或原生可执行程序。不需要数据库、独立业务后端、复杂 monorepo、UI 组件库、状态管理库或插件体系。
+设计阶段的候选选型：Svelte + Vite（不使用 SvelteKit）、remark-parse / remark-gfm / remark-math、smol-toml、KaTeX（需核对未来学生端实际渲染兼容性）、Commander、Vitest、npm。建议单仓库单 package，CLI 和 Web 分别构建，初期不发布独立 npm 包或原生可执行程序。不需要数据库、独立业务后端、复杂 monorepo、UI 组件库、状态管理库或插件体系。
 
 测试优先覆盖合法与非法模板、语法解析、结构约束、全半角/公式/代码块/空值等边界情况、JSON 与 Markdown 的往返转换及正文保真；建议使用真实文件作为测试夹具。CLI 与 Web 均复用 Core，不重复实现解析和检查逻辑。
 
@@ -50,6 +50,26 @@ teamdoc 已使用 Hugo 并具备 Cloudflare Pages 相关配置及认证中间件
 
 检查结果至少包含文件名、行号、原始内容、原因与修改建议。缺少资源上下文时不应凭空认定引用不存在。结构不合法的文件不得作为合格数据导出。
 
-## 未验证的工程事项
+## 本地构建和手动发布
 
-依赖兼容性、实际构建和测试、teamdoc 实际集成与部署验证仍待落实。其他未冻结事项见 [开发交接](handoff.md)。
+当前实现使用原生浏览器 DOM 和 Vite、Commander、remark-gfm / remark-math、smol-toml、KaTeX，以及 Node.js 测试运行器和 Playwright。Core 可通过 `dist/cli/index.js` 导入，构建同时输出 TypeScript 声明。常用接口为 `parseSchema`、`checkMarkdown`、`blankTemplate` 和 `generateMarkdown`。检查结果只在通过时提供 `data`。
+
+在 structured-markdown 仓库根目录构建，并从 teamdoc 的正式源文件生成发布文件：
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run test:web
+npm run build
+
+node dist/cli/smd.js check ../teamdoc/templates/question/schema.toml
+node dist/cli/smd.js template ../teamdoc/templates/question/schema.toml -o dist/web/template.md --force
+node dist/cli/smd.js generate ../teamdoc/templates/question/example.json --schema ../teamdoc/templates/question/schema.toml -o dist/web/example.md --force
+node dist/cli/smd.js check dist/web/example.md --schema ../teamdoc/templates/question/schema.toml
+cp ../teamdoc/templates/question/schema.toml dist/web/schema.toml
+```
+
+维护者将 `dist/web/index.html` 中的 `./guide.html` 改成 teamdoc 正式编写指南地址，并移除随构建附带的本地 `guide.html`。清理旧版工具文件后，将 `dist/web/` 中的发布文件复制到 teamdoc 的 `static/tools/structured-markdown/`。通过带尾部斜杠的 `/tools/structured-markdown/` 访问页面，以便解析相对资源路径。核验两项下载、合法与非法文件检查、站点对工具路径的访问控制，再按 teamdoc 的正常流程提交和部署。
+
+自动化浏览器测试使用本地开发服务和静态子路径。正式 teamdoc 集成、Cloudflare 访问控制及未来学生端公式渲染器的兼容性需要在各自环境核验。

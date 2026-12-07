@@ -1,0 +1,42 @@
+{
+  "name": "structured-markdown",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "smd": "./dist/cli/smd.js"
+  },
+  "exports": {
+    "types": "./dist/cli/types/index.d.ts",
+    "default": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "dev": "npm run assets && vite --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "build:cli": "esbuild index=src/core/index.ts smd=src/cli/smd.ts --bundle --platform=node --format=esm --outdir=dist/cli && tsc -p tsconfig.core.json && chmod +x dist/cli/smd.js",
+    "assets": "npm run build:cli && node scripts/assets.mjs",
+    "build": "npm run assets && vite build",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:web": "npm run build && node --test tests/web.browser.mjs"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "katex": "^0.19.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "smol-toml": "^1.9.1",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

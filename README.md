@@ -2,7 +2,7 @@
 
 由 TOML 模板驱动的轻量结构化 Markdown 工具，面向需要编写、检查和转换结构化内容的团队。
 
-当前状态：设计完成，尚未实现。首个应用场景为章鱼智学题库内容生产，但核心工具不绑定具体业务结构。
+当前版本为 0.1.0。首个应用场景为章鱼智学题库内容生产，核心工具可用于其他 TOML 模板。
 
 ## 核心功能
 
@@ -29,6 +29,26 @@
 
 ## 开发
 
-当前仓库仅包含规范和开发交接，尚无可运行代码。开发者从 [开发交接](docs/handoff.md) 开始，按相关规范实现完整工具。
+需要 Node.js 22.12+ 和 npm。在仓库根目录运行：
 
-示例中的教学字段仅用于验证通用机制，不是章鱼智学正式题库规范。
+```bash
+npm ci
+npm run dev
+npm run typecheck
+npm test
+npm run build
+```
+
+`npm run test:web` 使用 Chromium 验证开发服务和静态子路径。默认使用 `/usr/bin/chromium`，也可用 `SMD_CHROMIUM` 指定可执行文件。开发服务及默认静态产物使用 `examples/` 下的通用测试规则。
+
+## CLI 快速使用
+
+```bash
+node dist/cli/smd.js check examples/schema.toml
+node dist/cli/smd.js check examples/valid.md --schema examples/schema.toml
+node dist/cli/smd.js parse examples/valid.md --schema examples/schema.toml
+node dist/cli/smd.js generate examples/example.json --schema examples/schema.toml
+node dist/cli/smd.js template examples/schema.toml
+```
+
+CLI 位于 `dist/cli/smd.js`，Web 产物位于 `dist/web/`。使用正式 TOML 和 JSON 替换测试下载文件的步骤见 [工程与发布](docs/engineering.md)。

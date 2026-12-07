@@ -1,0 +1,16 @@
+{
+  "template": "lesson",
+  "version": "1.0.0",
+  "attributes": { "课程": "基础数学", "已审核": false },
+  "children": [
+    { "type": "介绍", "body": "学习认识直角三角形。\n\n## 学习目标\n\n理解关系 $a^2+b^2=c^2$。" },
+    {
+      "type": "活动",
+      "number": 1,
+      "title": "观察与讨论",
+      "attributes": { "时长": 0, "关联知识": ["triangle"] },
+      "body": "| 边 | 长度 |\n| --- | --- |\n| a | 3 |\n| b | 4 |",
+      "children": [{ "type": "提示", "body": "$$\nc=\\sqrt{3^2+4^2}=5\n$$" }]
+    }
+  ]
+}
