@@ -508,7 +508,11 @@ structured-markdown/
 └── README.md
 ```
 
-初步候选选型：TypeScript、Svelte、remark 及数学语法扩展、成熟 TOML 解析库、KaTeX（以实际目标渲染兼容性为准）。不需要数据库或独立业务后端；初期不引入复杂 monorepo、插件体系或独立 npm 发布。
+已确认使用 TypeScript，使 CLI（Node.js）与浏览器共享一套 Core，无需 WebAssembly。Core 接收文本、数据及显式上下文，返回数据与诊断，不直接访问文件系统、网络或浏览器 UI。
+
+其余推荐选型（实际实现前核对兼容性，不锁死依赖）：Svelte + Vite（不使用 SvelteKit）、remark-parse / remark-gfm / remark-math、smol-toml、KaTeX（需核对未来学生端实际渲染兼容性）、Commander、Vitest、npm。建议单仓库单 package，CLI 和 Web 分别构建，初期不发布独立 npm 包或原生可执行程序。不需要数据库、独立业务后端、复杂 monorepo、UI 组件库、状态管理库或插件体系。
+
+测试优先覆盖合法与非法模板、语法解析、结构约束、全半角/公式/代码块/空值等边界情况、JSON 与 Markdown 的往返转换及正文保真；建议使用真实文件作为测试夹具。CLI 与 Web 均复用 Core，不重复实现解析和检查逻辑。
 
 teamdoc 已使用 Hugo 并具备 Cloudflare Pages 相关配置及认证中间件。拟将 Web 静态构建产物集成到其 static 目录，在工具专区提供入口。正式模板由 teamdoc 单独管理，不随通用工具写死。可先简单集成，后续按需自动构建和发布。实际部署配置、子路径资源加载和认证覆盖尚待核实。
 
@@ -519,7 +523,7 @@ teamdoc 已使用 Hugo 并具备 Cloudflare Pages 相关配置及认证中间件
 - 控制语法的精确边界：错误控制行、正文中误写控制语法、转义、空值及属性值首尾空白、普通标题与结构标题混用的诊断行为。
 - 数值词法与边界空白的精确定义；引用 ID 与跨文件校验方式。
 - JSON 交换格式、空值原则与诊断主体已确定；待明确正文边界、具体诊断接口。CLI 主体已确定，剩余路径及资源检查等实现细节按需明确。
-- 最终技术选型、测试用例、teamdoc 集成及部署验证。
+- TypeScript 已确定；其余依赖兼容性、测试用例、teamdoc 集成及部署验证待落实。
 - 章鱼智学正式题库结构与内容标准：由教研团队另行确定，不在通用工具中硬编码。
 
 当前不开始实现；先完成必要规范讨论，再据此开发。
